@@ -1,0 +1,108 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_coursecode/changes
+
+    Change requests: the list (status filter, one row per request) or one request with its texts, screenshot, decision,
+    branch and pull request (the review form follows, Moodle forms API). Where on the page (context): the words
+    around the suggestion with only the change highlighted (removed / inserted), or the block, or a general suggestion;
+    "Needs manual edit" when the words are no longer in the file with their context.
+
+    Example context (json):
+    {"list": {"intro": "Suggestions of trainers.", "reviewer": true, "hasrows": true, "empty": "None.",
+        "filters": [{"key": "open", "label": "Open", "url": "#", "current": true, "n": 1}],
+        "rows": [{"id": 1, "name": "Step", "course": "Demo course", "courseurl": "#", "activityurl": "#", "by": "Tom Trainer",
+            "when": "30/11/26, 10:00", "note": "Typo", "status": "open", "statuslabel": "Open", "hastext": true,
+            "error": false, "url": "#", "action": "Review", "needsedit": false,
+            "context": {"before": "Go to", "hasbefore": true, "same1": "Menu ", "del": "A", "ins": "B", "same2": "", "after": "and press Start", "hasafter": true} } ] } }
+}}
+<div class="local-coursecode-changes" data-changes>
+{{#list}}
+    <p class="change-intro">{{intro}}</p>
+    <nav aria-label="{{#str}}change_filter, local_coursecode{{/str}}">
+        <ul class="change-filters">
+            {{#filters}}
+            <li><a href="{{url}}" class="btn {{#current}}btn-primary{{/current}}{{^current}}btn-outline-secondary{{/current}}" data-change-filter="{{key}}" {{#current}}aria-current="page"{{/current}}>{{label}} <span class="change-count">{{n}}</span></a></li>
+            {{/filters}}
+        </ul>
+    </nav>
+    {{#hasrows}}
+    <div class="change-tablewrap">
+        <table class="change-table">
+            <caption class="visually-hidden">{{#str}}change_title, local_coursecode{{/str}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}change_activity, local_coursecode{{/str}}</th>
+                    <th scope="col">{{#str}}change_by, local_coursecode{{/str}}</th>
+                    <th scope="col">{{#str}}change_note, local_coursecode{{/str}}</th>
+                    <th scope="col">{{#str}}status{{/str}}</th>
+                    <th scope="col"><span class="visually-hidden">{{#str}}actions{{/str}}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                <tr data-change-row="{{id}}" data-status="{{status}}">
+                    <th scope="row">{{#activityurl}}<a href="{{activityurl}}">{{name}}</a>{{/activityurl}}{{^activityurl}}{{name}}{{/activityurl}}
+                        <div class="change-sub"><a href="{{courseurl}}">{{course}}</a></div></th>
+                    <td>{{by}}<div class="change-sub">{{when}}</div></td>
+                    <td>{{note}}{{#context}}{{> local_coursecode/change_context }}{{/context}}{{#block}}<div class="change-sub">{{block}}</div>{{/block}}{{^context}}{{#hastext}}<div class="change-sub">{{#str}}change_hastext, local_coursecode{{/str}}</div>{{/hastext}}{{/context}}</td>
+                    <td><span class="change-status change-{{status}}">{{statuslabel}}</span>{{#needsedit}} <span class="change-status change-edit" data-change-needsedit>{{#str}}change_needsedit_flag, local_coursecode{{/str}}</span>{{/needsedit}}{{#error}}<div class="change-sub change-err">{{#str}}change_haserror, local_coursecode{{/str}}</div>{{/error}}</td>
+                    <td><a href="{{url}}" class="btn btn-outline-primary btn-sm">{{action}}<span class="visually-hidden">: {{name}}</span></a></td>
+                </tr>
+                {{/rows}}
+            </tbody>
+        </table>
+    </div>
+    {{/hasrows}}
+    {{^hasrows}}
+    <p class="change-empty" data-change-empty>{{empty}}</p>
+    {{/hasrows}}
+{{/list}}
+{{#detail}}
+    <p><a class="btn btn-outline-secondary btn-sm" href="{{back}}">{{#str}}change_back, local_coursecode{{/str}}</a></p>
+    <h2>{{name}} <span class="change-status change-{{status}}" data-change-status="{{status}}">{{statuslabel}}</span>{{#needsedit}} <span class="change-status change-edit" data-change-needsedit>{{#str}}change_needsedit_flag, local_coursecode{{/str}}</span>{{/needsedit}}</h2>
+    <dl class="change-facts">
+        <dt>{{#str}}change_course, local_coursecode{{/str}}</dt><dd><a href="{{courseurl}}">{{course}}</a>{{#activityurl}} &middot; <a href="{{activityurl}}">{{#str}}change_openactivity, local_coursecode{{/str}}</a>{{/activityurl}}</dd>
+        <dt>{{#str}}change_by, local_coursecode{{/str}}</dt><dd>{{by}}, {{when}}</dd>
+        {{#decided}}<dt>{{#str}}change_decidedby, local_coursecode{{/str}}</dt><dd>{{reviewer}}, {{reviewed}}</dd>{{/decided}}
+    </dl>
+    <h3>{{#str}}change_where, local_coursecode{{/str}}</h3>
+    {{#context}}{{> local_coursecode/change_context }}{{/context}}
+    {{#block}}<p class="change-text" data-change-block>{{block}}</p>{{/block}}
+    {{#general}}<p class="change-text">{{#str}}change_wheregeneral, local_coursecode{{/str}}</p>{{/general}}
+    <h3>{{#str}}change_note, local_coursecode{{/str}}</h3>
+    <p class="change-text">{{fullnote}}</p>
+    {{#hastext}}
+    <div class="change-diff">
+        <div><h3>{{#str}}change_oldtext, local_coursecode{{/str}}</h3><pre class="change-old" data-change-old>{{oldtext}}</pre></div>
+        <div><h3>{{#str}}change_newtext, local_coursecode{{/str}}</h3>{{#removed}}<p>{{#str}}change_removed, local_coursecode{{/str}}</p>{{/removed}}{{^removed}}<pre class="change-new" data-change-new>{{newtext}}</pre>{{/removed}}</div>
+    </div>
+    {{/hastext}}
+    {{#shot}}
+    <h3>{{#str}}change_screenshot, local_coursecode{{/str}}</h3>
+    <p><a href="{{shot}}"><img class="change-shot" src="{{shot}}" alt="{{#str}}change_shotalt, local_coursecode, {{name}}{{/str}}"></a></p>
+    {{/shot}}
+    {{#comment}}
+    <h3>{{#str}}change_comment, local_coursecode{{/str}}</h3>
+    <p class="change-text" data-change-comment>{{comment}}</p>
+    {{/comment}}
+    {{#sourcefile}}<p>{{#str}}change_file, local_coursecode{{/str}}: <code>{{sourcefile}}</code></p>{{/sourcefile}}
+    {{#branch}}<p data-change-branch="{{branch}}">{{#str}}change_branch, local_coursecode{{/str}}: <code>{{branch}}</code> ({{commit}})</p>{{/branch}}
+    {{#prurl}}<p><a href="{{prurl}}" class="btn btn-outline-primary" data-change-pr>{{#str}}change_openpr, local_coursecode{{/str}}</a></p>{{/prurl}}
+    {{#lasterror}}<div class="alert alert-danger" role="alert" data-change-error><strong>{{#str}}change_lasterror, local_coursecode{{/str}}</strong> {{lasterror}}</div>{{/lasterror}}
+{{/detail}}
+</div>

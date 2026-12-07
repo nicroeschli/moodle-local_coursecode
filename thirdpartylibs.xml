@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>vendor/symfony/yaml</location>
+    <name>Symfony Yaml</name>
+    <description>Loads and dumps YAML files (course definitions); Moodle ships no YAML parser.</description>
+    <version>7.4.25</version>
+    <license>MIT</license>
+    <repository>https://github.com/symfony/yaml</repository>
+    <copyrights>
+      <copyright>Fabien Potencier</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>vendor/symfony/deprecation-contracts</location>
+    <name>Symfony Deprecation Contracts</name>
+    <description>trigger_deprecation(), required by symfony/yaml.</description>
+    <version>3.8.1</version>
+    <license>MIT</license>
+    <repository>https://github.com/symfony/deprecation-contracts</repository>
+    <copyrights>
+      <copyright>Fabien Potencier</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>vendor/symfony/polyfill-ctype</location>
+    <name>Symfony Polyfill Ctype</name>
+    <description>ctype_* functions for PHP without the ctype extension, required by symfony/yaml.</description>
+    <version>1.37.0</version>
+    <license>MIT</license>
+    <repository>https://github.com/symfony/polyfill-ctype</repository>
+    <copyrights>
+      <copyright>Fabien Potencier</copyright>
+    </copyrights>
+  </library>
+</libraries>

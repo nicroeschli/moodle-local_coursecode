@@ -1,0 +1,47 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_coursecode/health_issues
+
+    One severity group of the content health drill-down: heading with the count, then each issue (signal, where,
+    what is wrong) with Fix and Open links.
+
+    Example context (json):
+    {
+        "severity": "high", "label": "High", "n": 1,
+        "issues": [{"signal": "linkbroken", "label": "Broken link", "where": "Welcome", "detail": "https://x (404)",
+            "fixurl": "#", "viewurl": "#"}]
+    }
+}}
+<section class="health-group health-group-{{severity}}" data-health-group="{{severity}}">
+    <h3 class="h4"><span class="health-count health-{{severity}}">{{label}}</span> <span class="health-groupn">{{n}}</span></h3>
+    <ul class="health-issues">
+        {{#issues}}
+        <li class="health-issue" data-health-issue="{{signal}}">
+            <div class="health-issuetext">
+                <span class="health-signal">{{label}}</span>
+                <span class="health-where">{{where}}</span>
+                <span class="health-detail">{{detail}}</span>
+            </div>
+            <div class="health-issuelinks">
+                {{#fixurl}}<a class="btn btn-secondary btn-sm" href="{{fixurl}}" data-health-fix>{{#str}}health_fix, local_coursecode{{/str}}<span class="sr-only">: {{where}}</span></a>{{/fixurl}}
+                {{#viewurl}}<a class="btn btn-link btn-sm" href="{{viewurl}}" data-health-view>{{#str}}health_open, local_coursecode{{/str}}<span class="sr-only">: {{where}}</span></a>{{/viewurl}}
+            </div>
+        </li>
+        {{/issues}}
+    </ul>
+</section>

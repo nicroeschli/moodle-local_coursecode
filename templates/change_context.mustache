@@ -1,0 +1,27 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_coursecode/change_context
+
+    A suggestion in its context: the words around it, the unchanged part of the selection, and only what changes
+    highlighted (removed struck through, inserted underlined).
+
+    Example context (json):
+    {"before": "Go to", "hasbefore": true, "same1": "Menu ", "del": "A", "ins": "B", "same2": "", "after": "and press Start",
+     "hasafter": true}
+}}
+<p class="change-context" data-change-context>{{#hasbefore}}… {{before}}{{/hasbefore}}<mark>{{same1}}{{#del}}<del>{{del}}</del>{{/del}}{{#ins}}<ins>{{ins}}</ins>{{/ins}}{{same2}}</mark>{{#hasafter}}{{after}} …{{/hasafter}}</p>

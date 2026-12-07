@@ -1,0 +1,15 @@
+coursecode: true
+idnumber: coursecode-demo
+shortname: CC-DEMO
+fullname: Course as code demo
+category: Course code tests
+format: topics
+sections:
+  - key: intro
+    title: Introduction
+    summary: sections/intro.html
+    activities:
+      - type: page
+        idnumber: coursecode-demo-welcome
+        name: Welcome
+        content: activities/coursecode-demo-welcome.html
