@@ -102,4 +102,57 @@ final class backup_test extends \advanced_testcase {
         $this->assertSame([], $DB->get_records('local_coursecode_cm', ['cmid' => $copy->id]));
         $this->assertSame('fp-1', state::get('cm', (int) $page->cmid, 'fp'));
     }
+
+    /**
+     * A user without local/blueprint:manage (an editing teacher) restores a same-site copy: the fingerprint comes
+     * along, the build source does not, even when it points inside the course repository.
+     */
+    public function test_restore_without_manage_drops_source(): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
+        require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
+        $this->resetAfterTest();
+        $CFG->backup_file_logger_level = \backup::LOG_NONE;
+        $gen = $this->getDataGenerator();
+        $course = $gen->create_course();
+        $teacher = $gen->create_and_enrol($course, 'editingteacher');
+        $built = $gen->create_module('page', ['course' => $course->id, 'idnumber' => 'built']);
+        $repo = make_request_directory();
+        make_writable_directory("$repo/units/u1");
+        set_config('coursesdir', $repo, 'local_coursecode');
+        $src = json_encode(['adef' => ['type' => 'quiz', 'idnumber' => 'built'], 'dir' => "$repo/units/u1"]);
+        state::set('cm', (int) $built->cmid, 'fp', 'fp-1', 0, (int) $course->id);
+        state::set('cm', (int) $built->cmid, 'src', $src, 0, (int) $course->id);
+        $this->assertFalse(has_capability('local/blueprint:manage', \context_system::instance(), $teacher));
+
+        $this->setUser($teacher);
+        $bc = new \backup_controller(
+            \backup::TYPE_1COURSE,
+            $course->id,
+            \backup::FORMAT_MOODLE,
+            \backup::INTERACTIVE_NO,
+            \backup::MODE_IMPORT,
+            $teacher->id
+        );
+        $bc->execute_plan();
+        $backupid = $bc->get_backupid();
+        $bc->destroy();
+        $newid = (int) \restore_dbops::create_new_course('Copy', 'COPY-' . $course->id, $course->category);
+        $gen->role_assign('editingteacher', $teacher->id, \context_course::instance($newid)->id);
+        $rc = new \restore_controller(
+            $backupid,
+            $newid,
+            \backup::INTERACTIVE_NO,
+            \backup::MODE_IMPORT,
+            $teacher->id,
+            \backup::TARGET_NEW_COURSE
+        );
+        $rc->execute_precheck();
+        $rc->execute_plan();
+        $rc->destroy();
+
+        $cmid = (int) $DB->get_field('course_modules', 'id', ['course' => $newid, 'idnumber' => 'built'], MUST_EXIST);
+        $this->assertSame('fp-1', state::get('cm', $cmid, 'fp'));
+        $this->assertNull(state::get('cm', $cmid, 'src'));
+    }
 }

@@ -53,7 +53,8 @@ class restore_local_coursecode_plugin extends restore_local_plugin {
         // A source names files of the course repository: only who manages blueprints may bring one in (a crafted
         // backup could otherwise point at another course's unit folder).
         if ($data->name === 'src') {
-            $manager = has_capability('local/blueprint:manage', \context_system::instance(), (int) $this->task->get_userid());
+            $userid = (int) $this->task->get_userid();
+            $manager = $userid > 0 && has_capability('local/blueprint:manage', \context_system::instance(), $userid);
             if (!$manager || !\local_coursecode\builder::source_ok(json_decode((string) $data->value, true))) {
                 return;
             }
