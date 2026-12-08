@@ -12,6 +12,28 @@ It has three parts:
 
 Requires [local_blueprint](https://github.com/nicroeschli/moodle-local_blueprint), whose course model reads a course and writes it in place. This plugin is the file side.
 
+## Screenshots
+
+**Content health** (`/local/coursecode/health.php`): what is wrong or ageing in each course, worst first.
+
+![Content health report listing courses with High, Medium and Low counts](docs/coursecode-1-health.png)
+
+**One course in detail**, with Fix and Open links for every finding.
+
+![Content health of one course: broken link, image without alt text, empty page, skipped heading level, stale page](docs/coursecode-2-health-course.png)
+
+**Suggest mode**: a teacher selects words on the page and proposes a better text.
+
+![Suggest a change dialog on a page, with the selected text, the proposed version and a note](docs/coursecode-3-suggest-change.png)
+
+**Change requests**: open suggestions of all courses where you review.
+
+![Change requests list with an inline suggestion and a general suggestion](docs/coursecode-4-change-requests.png)
+
+**Review**: accept (with Git configured: branch, commit and pull request on the course files) or reject with a comment.
+
+![Review of a change request: text now, proposed text, accept or reject](docs/coursecode-5-review.png)
+
 ## Quick start
 
 1. Install local_blueprint, then this plugin.
