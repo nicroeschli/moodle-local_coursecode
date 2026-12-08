@@ -151,7 +151,7 @@ final class change_security_test extends \advanced_testcase {
     }
 
     /**
-     * Item 10: the change request screenshot takes raster images only (the 'image' group would let SVG through).
+     * The change request screenshot takes raster images only (the 'image' group would let SVG through).
      */
     public function test_screenshot_types_are_raster_only(): void {
         $types = change\request::file_options()['accepted_types'];
@@ -160,7 +160,7 @@ final class change_security_test extends \advanced_testcase {
     }
 
     /**
-     * Review of item 10: what the draft area saves is checked by content, not by accepted_types (core does not apply
+     * What the draft area saves is checked by content, not by accepted_types (core does not apply
      * them on save): an SVG or a text file named .png is dropped, a real PNG kept.
      */
     public function test_saved_screenshot_must_be_a_raster_image(): void {

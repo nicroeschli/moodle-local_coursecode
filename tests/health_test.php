@@ -124,7 +124,7 @@ final class health_test extends \advanced_testcase {
     }
 
     /**
-     * Item 10: a URL that core's curl security blocks (or a body over the cap) is recorded once, with no retries that
+     * A URL that core's curl security blocks (or a body over the cap) is recorded once, with no retries that
      * would hold the cron worker for 40 s.
      */
     public function test_blocked_url_not_retried(): void {
@@ -150,7 +150,7 @@ final class health_test extends \advanced_testcase {
     }
 
     /**
-     * Review of item 10: a redirect whose body was cut is still followed; the size cap aborts past MAXBYTES only.
+     * A redirect whose body was cut is still followed; the size cap aborts past MAXBYTES only.
      */
     public function test_cut_redirect_is_followed_and_size_cap(): void {
         $fetch = function (string $url, string $method) {

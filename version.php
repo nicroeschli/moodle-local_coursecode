@@ -30,4 +30,4 @@ $plugin->requires  = 2026042000; // Moodle 5.2+ (core_courseformat cmactions del
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = '1.0.0';
 $plugin->supported = [502, 503];
-$plugin->dependencies = ['local_blueprint' => 2026120800];
+$plugin->dependencies = ['local_blueprint' => 2026120801];

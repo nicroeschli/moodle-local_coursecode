@@ -50,7 +50,7 @@ Other plugins add their per-course data as files by shipping `classes/coursecode
 
 ## Use
 
-Settings: `coursesdir` (repo folder); symfony/yaml is bundled in `vendor/` (`thirdpartylibs.xml`, Moodle has no YAML parser); change requests: `changerepo`, `changebase`, `changepath`, `changebranchprefix`, `changeapi`, `changeghrepo`, `changetokenenv`, `changepreview`.
+Settings: `coursesdir` (repo folder); `coursenav`: "Content health" and "Change requests" in the course navigation for holders of the capabilities (default on); symfony/yaml is bundled in `vendor/` (`thirdpartylibs.xml`, Moodle has no YAML parser); change requests: `changerepo`, `changebase`, `changepath`, `changebranchprefix`, `changeapi`, `changeghrepo`, `changetokenenv`, `changepreview`.
 
 ```
 php local/coursecode/cli/content.php --push [--courses=<dir>] [--product=<subfolder>]

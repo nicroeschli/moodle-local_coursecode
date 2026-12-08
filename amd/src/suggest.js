@@ -676,7 +676,7 @@ const placeMarks = async() => {
         CSS.highlights.set('cc-suggestion', new window.Highlight(...ranges.map(x => x.r)));
     }
     // Markers after the words (last in the document first, so earlier positions stay valid), before the blocks.
-    ranges.slice().sort((a, b) => b.r.compareBoundaryPoints(Range.START_TO_START, a.r)).forEach(({r, it, n}) => {
+    ranges.slice().sort((a, b) => b.r.compareBoundaryPoints(Range.END_TO_END, a.r)).forEach(({r, it, n}) => {
         const end = r.cloneRange();
         end.collapse(false);
         end.insertNode(markerButton(it, n));

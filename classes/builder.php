@@ -75,7 +75,7 @@ class builder {
     }
 
     /**
-     * May a stored build source (cm/src) be built on this site: a known type, and a unit folder inside the course
+     * May a stored build source (cm/src) be built on this site: a built type, and a unit folder inside the course
      * repository (coursesdir)? Checked before a source from a backup is restored or built.
      *
      * @param mixed $src decoded source ['adef' => [...], 'dir' => folder]
@@ -84,7 +84,7 @@ class builder {
     public static function source_ok($src): bool {
         $courses = (string) get_config('local_coursecode', 'coursesdir');
         return is_array($src) && is_array($src['adef'] ?? null) && is_string($src['dir'] ?? null)
-            && in_array($src['adef']['type'] ?? '', self::TYPES, true) && $courses !== ''
+            && in_array($src['adef']['type'] ?? '', self::BUILT, true) && $courses !== ''
             && is_dir($src['dir']) && self::within($src['dir'], $courses);
     }
 

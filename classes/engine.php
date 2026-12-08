@@ -364,6 +364,10 @@ class engine {
             $course = get_course(create_course($want)->id);
             $say('create', "{$unit['kind']} course {$unit['shortname']}");
         } else {
+            // Without a startdate in the YAML the course keeps its own (today was only the default at creation).
+            if (!isset($unit['def']['startdate'])) {
+                $want->startdate = $course->startdate;
+            }
             $diff = array_filter(
                 ['shortname', 'fullname', 'category', 'format', 'summary', 'summaryformat', 'startdate'],
                 fn($f) => (string) $course->$f !== (string) $want->$f

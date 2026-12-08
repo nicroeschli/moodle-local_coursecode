@@ -50,8 +50,13 @@ class restore_local_coursecode_plugin extends restore_local_plugin {
         if (!$this->task->is_samesite() || $samecourse) {
             return;
         }
-        if ($data->name === 'src' && !\local_coursecode\builder::source_ok(json_decode((string) $data->value, true))) {
-            return;
+        // A source names files of the course repository: only who manages blueprints may bring one in (a crafted
+        // backup could otherwise point at another course's unit folder).
+        if ($data->name === 'src') {
+            $manager = has_capability('local/blueprint:manage', \context_system::instance(), (int) $this->task->get_userid());
+            if (!$manager || !\local_coursecode\builder::source_ok(json_decode((string) $data->value, true))) {
+                return;
+            }
         }
         $cmid = (int) $this->task->get_moduleid();
         $courseid = (int) $this->task->get_courseid();
