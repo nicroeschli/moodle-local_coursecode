@@ -60,7 +60,7 @@ php local/coursecode/cli/content.php --record   # stdin: the writer's JSON; mark
 
 ## Requirements
 
-Moodle 5.2 or later (tested on 5.2 and 5.3), PHP 8.2 or later, [local_blueprint](https://github.com/nicroeschli/moodle-local_blueprint) 1.0.0 or later. `git` on the server only for change requests. symfony/yaml is bundled (`vendor/`, see `thirdpartylibs.xml`).
+Moodle 5.2 or later (tested on 5.2 and 5.3), PHP 8.3 or later, [local_blueprint](https://github.com/nicroeschli/moodle-local_blueprint) 1.0.0 or later. `git` on the server only for change requests. symfony/yaml is bundled (`vendor/`, see `thirdpartylibs.xml`).
 
 ## Installation
 
