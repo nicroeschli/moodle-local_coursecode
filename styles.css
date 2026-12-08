@@ -1,0 +1,535 @@
+/* Content health page (health.php): layout only; colours come from the theme's Bootstrap variables. */
+.local-coursecode-health .health-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+    margin: 1rem 0;
+}
+.local-coursecode-health .health-totals,
+.local-coursecode-health .health-signals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.local-coursecode-health .health-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .75rem;
+}
+.local-coursecode-health .health-refresh {
+    display: inline;
+    margin: 0;
+}
+.local-coursecode-health .health-count {
+    display: inline-block;
+    padding: .15rem .6rem;
+    border-radius: 1rem;
+    border: 1px solid currentColor;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.local-coursecode-health .health-high {
+    color: var(--bs-danger-text-emphasis, #842029);
+}
+.local-coursecode-health .health-medium {
+    color: var(--bs-warning-text-emphasis, #664d03);
+}
+.local-coursecode-health .health-low {
+    color: var(--bs-secondary-color, #495057);
+}
+.local-coursecode-health .health-zero,
+.local-coursecode-health .health-table td.health-zero {
+    color: var(--bs-secondary-color, #495057);
+    font-weight: 400;
+}
+.local-coursecode-health .health-tablewrap {
+    overflow-x: auto;
+}
+.local-coursecode-health .health-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.local-coursecode-health .health-table th,
+.local-coursecode-health .health-table td {
+    padding: .6rem .5rem;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+    text-align: left;
+    vertical-align: top;
+}
+.local-coursecode-health .health-table tbody th {
+    font-weight: 400;
+}
+.local-coursecode-health .health-table .health-num {
+    text-align: right;
+    width: 5.5rem;
+    font-variant-numeric: tabular-nums;
+}
+.local-coursecode-health .health-table td.health-num:not(.health-zero) {
+    font-weight: 700;
+}
+.local-coursecode-health .health-meta {
+    display: block;
+    font-size: .875em;
+    color: var(--bs-secondary-color, #495057);
+}
+.local-coursecode-health .health-signals li {
+    font-size: .875em;
+}
+.local-coursecode-health .health-group {
+    margin: 1.5rem 0;
+}
+.local-coursecode-health .health-group h3 {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+.local-coursecode-health .health-issues {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.local-coursecode-health .health-issue {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+}
+.local-coursecode-health .health-issuetext {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 20rem;
+    overflow-wrap: anywhere;
+}
+.local-coursecode-health .health-signal {
+    font-weight: 600;
+}
+.local-coursecode-health .health-detail {
+    color: var(--bs-secondary-color, #495057);
+}
+.local-coursecode-health .health-issuelinks {
+    display: flex;
+    gap: .5rem;
+    align-items: flex-start;
+}
+.local-coursecode-health .health-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    margin-top: 2rem;
+    font-size: .875em;
+}
+.local-coursecode-health .health-legend div {
+    display: flex;
+    gap: .5rem;
+    align-items: baseline;
+}
+.local-coursecode-health .health-legend dd {
+    margin: 0;
+}
+.local-coursecode-health .health-short {
+    font-size: .75em;
+    font-weight: 400;
+    color: var(--bs-secondary-color, #495057);
+}
+.local-coursecode-health .health-numlabel {
+    display: none;
+}
+
+@media (max-width: 575.98px) {
+    .local-coursecode-health .health-table thead {
+        display: none;
+    }
+    .local-coursecode-health .health-table tr {
+        display: grid;
+        grid-template-columns: repeat(3, auto) 1fr;
+        gap: .25rem .75rem;
+        padding: .6rem 0;
+        border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+    }
+    .local-coursecode-health table.health-table,
+    .local-coursecode-health table.health-table th,
+    .local-coursecode-health table.health-table td {
+        border: 0;
+        padding: 0;
+        width: auto;
+        background: none;
+    }
+    .local-coursecode-health .health-table tbody th,
+    .local-coursecode-health .health-table td:last-child {
+        grid-column: 1 / -1;
+    }
+    .local-coursecode-health .health-table .health-num {
+        text-align: left;
+    }
+    .local-coursecode-health .health-table .health-numlabel {
+        display: inline;
+    }
+}
+
+/* Change requests (change.php, changes.php): layout only; colours from the theme's Bootstrap variables. */
+.local-coursecode-changes .change-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+}
+.local-coursecode-changes .change-count {
+    font-weight: 600;
+}
+.local-coursecode-changes .change-tablewrap {
+    overflow-x: auto;
+}
+.local-coursecode-changes .change-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.local-coursecode-changes .change-table th,
+.local-coursecode-changes .change-table td {
+    padding: .6rem .5rem;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+    text-align: left;
+    vertical-align: top;
+}
+.local-coursecode-changes .change-table tbody th {
+    font-weight: 400;
+}
+.local-coursecode-changes .change-table td,
+.local-coursecode-changes .change-table th {
+    overflow-wrap: anywhere;
+}
+.local-coursecode-changes .change-sub {
+    color: var(--bs-secondary-color, #495057);
+    font-size: .875rem;
+}
+.local-coursecode-changes .change-err {
+    color: var(--bs-danger-text-emphasis, #842029);
+}
+.local-coursecode-changes .change-status {
+    display: inline-block;
+    padding: .1rem .55rem;
+    border: 1px solid currentColor;
+    border-radius: 1rem;
+    font-size: .875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.local-coursecode-changes .change-open {
+    color: var(--bs-warning-text-emphasis, #664d03);
+}
+.local-coursecode-changes .change-accepted {
+    color: var(--bs-success-text-emphasis, #0a3622);
+}
+.local-coursecode-changes .change-rejected {
+    color: var(--bs-secondary-color, #495057);
+}
+.local-coursecode-changes .change-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .25rem 1rem;
+}
+.local-coursecode-changes .change-facts dd {
+    margin: 0;
+}
+.local-coursecode-changes .change-text {
+    white-space: pre-wrap;
+}
+.local-coursecode-changes .change-diff {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem;
+}
+.local-coursecode-changes .change-diff pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    padding: .75rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: .375rem;
+}
+.local-coursecode-changes .change-old {
+    background: var(--bs-danger-bg-subtle, #f8d7da);
+}
+.local-coursecode-changes .change-new {
+    background: var(--bs-success-bg-subtle, #d1e7dd);
+}
+.local-coursecode-changes .change-shot {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+@media (max-width: 575.98px) {
+    .local-coursecode-changes .change-facts {
+        grid-template-columns: 1fr;
+    }
+    /* Phone: one block per request instead of a wide table. */
+    .local-coursecode-changes .change-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+    .local-coursecode-changes .change-table,
+    .local-coursecode-changes .change-table tbody,
+    .local-coursecode-changes .change-table tr,
+    .local-coursecode-changes .change-table th,
+    .local-coursecode-changes .change-table td {
+        display: block;
+        width: 100%;
+    }
+    .local-coursecode-changes .change-table tr {
+        padding: .5rem 0;
+        border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+    }
+    .local-coursecode-changes .change-table th,
+    .local-coursecode-changes .change-table td {
+        padding: .2rem 0;
+        border-bottom: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* "Suggest a change" header action: pencil icon + label on one line. */
+.cc-suggest {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+.cc-suggest svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+/* Suggestion mode (amd/src/suggest.js): toggle pressed, banner, floating button, popover, markers, block targets. */
+.cc-suggest[aria-pressed="true"] {
+    background: var(--bs-body-color, #1d2125);
+    color: #fff;
+}
+.cc-banner {
+    margin: 0 0 1.5rem;
+    padding: .75rem 1rem;
+    border-left: 4px solid var(--bs-body-color, #1d2125);
+    background: var(--bs-light, #f5f5f4);
+    font-size: .9375rem;
+    line-height: 1.5;
+}
+.cc-banner p {
+    margin: 0 0 .25rem;
+}
+.cc-banner--error {
+    border-left-color: #b3261e;
+}
+.cc-banner p:last-child {
+    margin-bottom: 0;
+}
+.cc-banner .cc-keys {
+    color: var(--bs-secondary-color, #555);
+}
+.cc-banner-sub .cc-marker {
+    margin: 0 .25rem;
+}
+.cc-banner-more {
+    margin-top: .5rem;
+}
+.cc-float {
+    position: fixed;
+    z-index: 1040;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+.cc-float[hidden] {
+    display: none;
+}
+.cc-pop {
+    position: fixed;
+    z-index: 1050;
+    overflow: auto;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--bs-border-color, #c9c8c6);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--bs-body-color, #1d2125);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .2);
+    font-size: .9375rem;
+    line-height: 1.5;
+}
+.cc-pop .cc-pop-title {
+    margin: 0 0 .75rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+.cc-pop .cc-field {
+    margin-bottom: .75rem;
+}
+.cc-pop label,
+.cc-pop .cc-label {
+    display: block;
+    margin: 0 0 .25rem;
+    font-weight: 700;
+}
+.cc-pop textarea {
+    display: block;
+    width: 100%;
+    padding: .4rem .5rem;
+    border: 1px solid var(--bs-border-color, #8a8886);
+    border-radius: 6px;
+    font: inherit;
+}
+.cc-pop input[type="file"] {
+    max-width: 100%;
+}
+.cc-pop .cc-help {
+    margin: .25rem 0 0;
+    color: var(--bs-secondary-color, #555);
+    font-size: .875rem;
+}
+.cc-pop .cc-now,
+.cc-pop .cc-context {
+    margin: 0;
+    padding: .5rem .75rem;
+    border-radius: 6px;
+    background: var(--bs-light, #f5f5f4);
+    overflow-wrap: anywhere;
+}
+.cc-pop .cc-now .cc-context {
+    padding: 0;
+}
+.cc-context mark {
+    padding: 0 .1em;
+    background: #ffe08a;
+    color: inherit;
+}
+.cc-context del,
+.change-context del {
+    background: #fde2e1;
+    color: #8a1c14;
+}
+.cc-context ins,
+.change-context ins {
+    background: #dcf2e3;
+    color: #0f5c2e;
+    text-decoration: underline;
+}
+.cc-pop .cc-pop-err {
+    margin: 0 0 .75rem;
+    color: #a4161a;
+    font-weight: 700;
+}
+.cc-pop .cc-pop-err[hidden] {
+    display: none;
+}
+.cc-pop .cc-pop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.cc-pop .cc-pop-more {
+    margin: .75rem 0 0;
+}
+.cc-pop .cc-meta {
+    margin: 0 0 .5rem;
+    color: var(--bs-secondary-color, #555);
+}
+.cc-pop .cc-note {
+    margin: .5rem 0 .75rem;
+}
+.cc-status {
+    display: inline-block;
+    margin-right: .25rem;
+    padding: 0 .5rem;
+    border-radius: 999px;
+    background: #fff3cd;
+    color: #5c4300;
+    font-size: .8125rem;
+    font-weight: 700;
+}
+.cc-status-edit {
+    background: #fde2e1;
+    color: #8a1c14;
+}
+/* stylelint-disable-next-line selector-type-no-unknown */
+::highlight(cc-suggestion) {
+    background-color: #ffe08a;
+    text-decoration: underline 2px solid #8a6100;
+}
+.cc-marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    margin: 0 .15em;
+    padding: 0 .35em;
+    border: 0;
+    border-radius: 999px;
+    background: #8a6100;
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
+    cursor: pointer;
+}
+.cc-marker:focus-visible,
+.cc-blockbtn:focus-visible {
+    outline: 3px solid #0f6cbf;
+    outline-offset: 2px;
+}
+.cc-blockbtn {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+.cc-blockbtn:focus {
+    position: static;
+    display: inline-block;
+    width: auto;
+    height: auto;
+    margin: 0 0 .25rem;
+    padding: .25rem .75rem;
+    overflow: visible;
+    clip: auto;
+    border: 1.5px solid var(--bs-body-color, #1d2125);
+    border-radius: 999px;
+    background: #fff;
+    font-size: .875rem;
+    font-weight: 700;
+}
+.cc-suggesting .cc-block-hover,
+.cc-suggesting .cc-block-target {
+    outline: 2px dashed #8a6100;
+    outline-offset: 4px;
+    cursor: pointer;
+}
+.cc-suggesting .cc-block-marked {
+    outline: 2px solid #8a6100;
+    outline-offset: 4px;
+}
+.local-coursecode-changes .change-context {
+    margin: .25rem 0 0;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+.local-coursecode-changes .change-context mark {
+    padding: 0;
+    background: transparent;
+}
+.local-coursecode-changes .change-edit {
+    background: #fde2e1;
+    color: #8a1c14;
+}

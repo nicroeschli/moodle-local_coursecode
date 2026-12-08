@@ -1,0 +1,29 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_coursecode/change
+
+    Suggest a change page: heading and what happens with the suggestion (the form follows, Moodle forms API).
+
+    Example context (json):
+    {"title": "Suggest a change", "activity": "Introduction", "mine": "#"}
+}}
+<div class="local-coursecode-changes" data-change-suggest>
+    <h2>{{title}}: {{activity}}</h2>
+    <p class="change-intro">{{#str}}change_suggestintro, local_coursecode{{/str}}</p>
+    <p><a class="btn btn-outline-secondary btn-sm" href="{{mine}}">{{#str}}change_mine, local_coursecode{{/str}}</a></p>
+</div>

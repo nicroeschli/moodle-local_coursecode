@@ -1,0 +1,108 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_coursecode/health
+
+    Content health page: overview (one row per course, worst first, counts per severity and the signals found) or one
+    course's issues grouped by severity with links to fix; link check state with the refresh button; CSV export.
+
+    Example context (json):
+    {
+        "rows": [{"id": 2, "name": "Course", "shortname": "C1", "category": "Templates", "url": "#", "clean": false,
+            "counts": [{"severity": "high", "n": 1, "nonzero": true, "label": "High"}],
+            "signals": [{"label": "Broken link", "n": 1, "severity": "high"}]}],
+        "hasrows": true, "ncourses": 1, "withissues": 1, "csvurl": "#",
+        "total": [{"severity": "high", "n": 1, "nonzero": true, "label": "High"}],
+        "links": {"checked": "30/11/26, 10:00", "never": false, "pending": false, "sesskey": "x", "action": "#"},
+        "legend": [{"severity": "high", "label": "High", "help": "Wrong for learners: fix first."}]
+    }
+}}
+<div class="local-coursecode-health" data-health>
+    {{^course}}
+    <p class="health-intro">{{#str}}health_intro, local_coursecode{{/str}}</p>
+    {{/course}}
+    {{#course}}
+    <p class="health-back"><a href="{{backurl}}" data-health-back><i class="fa fa-arrow-left" aria-hidden="true"></i> {{#str}}health_back, local_coursecode{{/str}}</a></p>
+    <h2 class="h3 health-coursename" data-health-course="{{id}}">{{name}} <span class="health-short">{{shortname}}</span></h2>
+    <p class="health-courselink"><a href="{{url}}">{{#str}}health_opencourse, local_coursecode{{/str}}</a></p>
+    {{/course}}
+
+    <div class="health-bar">
+        <ul class="health-totals" aria-label="{{#str}}health_totals, local_coursecode{{/str}}">
+            {{#total}}<li class="health-count health-{{severity}}{{^nonzero}} health-zero{{/nonzero}}" data-health-total="{{severity}}"><b>{{n}}</b> {{label}}</li>{{/total}}
+            {{#counts}}<li class="health-count health-{{severity}}{{^nonzero}} health-zero{{/nonzero}}" data-health-total="{{severity}}"><b>{{n}}</b> {{label}}</li>{{/counts}}
+        </ul>
+        <div class="health-actions">
+            {{#links}}
+            <span class="health-linkstate" data-health-linkstate>
+                {{#never}}{{#str}}health_links_never, local_coursecode{{/str}}{{/never}}
+                {{^never}}{{#str}}health_links_checked, local_coursecode, {{checked}}{{/str}}{{/never}}
+            </span>
+            {{#pending}}<span class="health-pending" data-health-pending>{{#str}}health_links_pending, local_coursecode{{/str}}</span>{{/pending}}
+            {{^pending}}
+            <form method="post" action="{{action}}" class="health-refresh">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="refresh">
+                <button type="submit" class="btn btn-secondary btn-sm" data-health-refresh><i class="fa fa-rotate" aria-hidden="true"></i> {{#str}}health_refresh, local_coursecode{{/str}}</button>
+            </form>
+            {{/pending}}
+            {{/links}}
+            <a class="btn btn-secondary btn-sm" href="{{csvurl}}" data-health-csv><i class="fa fa-download" aria-hidden="true"></i> {{#str}}health_csv, local_coursecode{{/str}}</a>
+        </div>
+    </div>
+
+    {{#hasrows}}
+    <p class="health-summary" data-health-summary>{{#str}}health_summary, local_coursecode, { "n": {{ncourses}}, "issues": {{withissues}} }{{/str}}</p>
+    <div class="health-tablewrap">
+    <table class="health-table table-reboot" data-health-table>
+        <caption class="visually-hidden">{{#str}}health_title, local_coursecode{{/str}}</caption>
+        <thead><tr>
+            <th scope="col">{{#str}}health_col_course, local_coursecode{{/str}}</th>
+            {{#total}}<th scope="col" class="health-num">{{label}}</th>{{/total}}
+            <th scope="col">{{#str}}health_col_signals, local_coursecode{{/str}}</th>
+        </tr></thead>
+        <tbody>
+        {{#rows}}
+            <tr data-health-row="{{id}}"{{#clean}} class="health-clean"{{/clean}}>
+                <th scope="row"><a href="{{url}}">{{name}}</a><span class="health-meta">{{shortname}}{{#category}} · {{category}}{{/category}}</span></th>
+                {{#counts}}<td class="health-num health-{{severity}}{{^nonzero}} health-zero{{/nonzero}}" data-health-count="{{severity}}">{{n}}<span class="health-numlabel"> {{label}}</span></td>{{/counts}}
+                <td>{{#clean}}<span class="health-ok">{{#str}}health_clean, local_coursecode{{/str}}</span>{{/clean}}<ul class="health-signals">{{#signals}}<li class="health-sig-{{severity}}">{{label}} <b>{{n}}</b></li>{{/signals}}</ul></td>
+            </tr>
+        {{/rows}}
+        </tbody>
+    </table>
+    </div>
+    {{/hasrows}}
+
+    {{#site}}
+    <section class="health-site" data-health-site>
+        <h2 class="h3">{{#str}}health_site, local_coursecode{{/str}}</h2>
+        {{#issues}}{{> local_coursecode/health_issues}}{{/issues}}
+    </section>
+    {{/site}}
+
+    {{#course}}
+    {{^hasissues}}<p class="health-ok" data-health-none>{{#str}}health_none, local_coursecode{{/str}}</p>{{/hasissues}}
+    {{/course}}
+    {{#hasissues}}
+    {{#issues}}{{> local_coursecode/health_issues}}{{/issues}}
+    {{/hasissues}}
+
+    <dl class="health-legend" aria-label="{{#str}}health_legend, local_coursecode{{/str}}">
+        {{#legend}}<div><dt class="health-count health-{{severity}}">{{label}}</dt><dd>{{help}}</dd></div>{{/legend}}
+    </dl>
+</div>
