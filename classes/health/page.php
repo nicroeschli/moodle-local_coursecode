@@ -217,6 +217,10 @@ class page {
         foreach ($site['issues'] ?? [] as $i) {
             $out[] = $line([self::str('site'), '', ''], $site['counts'], $i);
         }
+        // A cell a spreadsheet would read as a formula gets a leading quote.
+        foreach ($out as $n => $cells) {
+            $out[$n] = array_map(fn($c) => is_string($c) && preg_match('/^[=+\-@\t\r]/', $c) ? "'" . $c : $c, $cells);
+        }
         return $out;
     }
 }

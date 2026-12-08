@@ -19,7 +19,7 @@ namespace local_coursecode;
 use local_coursecode\change\source;
 
 /**
- * Security regressions of change requests that need no repository fixture (Wave B).
+ * Security regressions of change requests that need no repository fixture.
  *
  * @package    local_coursecode
  * @category   test

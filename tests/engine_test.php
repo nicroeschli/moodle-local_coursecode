@@ -145,7 +145,7 @@ final class engine_test extends \advanced_testcase {
     }
 
     /**
-     * BUG-11: a repo folder with a trailing slash gives the same units and paths (no file of the unit to delete).
+     * A repo folder with a trailing slash gives the same units and paths (no file of the unit to delete).
      */
     public function test_trailing_slash_gives_identical_paths(): void {
         $this->push();
@@ -164,6 +164,23 @@ final class engine_test extends \advanced_testcase {
         $r = $this->pull();
         $this->assertSame([], $r['conflicts']);
         $this->assertSame('<p>Changed in Moodle.</p>', trim($r['files']['cc-test/activities/cc-test-welcome.html']));
+    }
+
+    /**
+     * Two activities made in Moodle with the same name get different idnumbers on pull.
+     */
+    public function test_pull_names_same_named_new_activities_apart(): void {
+        global $DB;
+        $this->push();
+        $course = $DB->get_record('course', ['idnumber' => 'cc-test'], '*', MUST_EXIST);
+        $a = $this->getDataGenerator()->create_module('page', ['course' => $course->id, 'name' => 'Extra', 'section' => 1]);
+        $b = $this->getDataGenerator()->create_module('page', ['course' => $course->id, 'name' => 'Extra', 'section' => 1]);
+        $DB->set_field_select('course_modules', 'idnumber', '', 'id IN (?, ?)', [$a->cmid, $b->cmid]);
+        $this->pull();
+        $ids = [$DB->get_field('course_modules', 'idnumber', ['id' => $a->cmid]),
+            $DB->get_field('course_modules', 'idnumber', ['id' => $b->cmid])];
+        $this->assertNotSame('', $ids[0]);
+        $this->assertNotSame($ids[0], $ids[1]);
     }
 
     public function test_both_sides_changed_is_a_conflict(): void {
@@ -249,7 +266,7 @@ final class engine_test extends \advanced_testcase {
     }
 
     /**
-     * BUG-06: a crash, then an edit in Moodle, then a push: a conflict (the edit is never overwritten), the mark stays and
+     * A crash, then an edit in Moodle, then a push: a conflict (the edit is never overwritten), the mark stays and
      * blocks pulls until both sides match.
      */
     public function test_crash_then_moodle_edit_is_a_conflict_not_an_overwrite(): void {
@@ -277,7 +294,7 @@ final class engine_test extends \advanced_testcase {
     }
 
     /**
-     * Review fix: pull --take-moodle is the way out of a stuck mark: the marked section comes from Moodle as it is, the
+     * Pull --take-moodle is the way out of a stuck mark: the marked section comes from Moodle as it is, the
      * other sections are pulled as usual, and record drops the mark once the files are written.
      */
     public function test_take_moodle_pull_settles_a_stuck_mark(): void {
@@ -364,7 +381,7 @@ final class engine_test extends \advanced_testcase {
     }
 
     /**
-     * Review fix: a mark on a module copy never deadlocks (modern or legacy, Moodle anywhere): the copy follows its
+     * A mark on a module copy never deadlocks (modern or legacy, Moodle anywhere): the copy follows its
      * module, and record settles such a mark too.
      */
     public function test_mark_on_module_copy_never_blocks(): void {
@@ -390,7 +407,7 @@ final class engine_test extends \advanced_testcase {
     }
 
     /**
-     * Review fix: a legacy mark (no hashes) on a section that never existed in Moodle is written again, not a conflict;
+     * A legacy mark (no hashes) on a section that never existed in Moodle is written again, not a conflict;
      * on a section edited in Moodle away from its base it is a conflict that record settles once both sides match.
      */
     public function test_legacy_mark_on_new_section_and_on_edited_section(): void {
@@ -416,7 +433,7 @@ final class engine_test extends \advanced_testcase {
     }
 
     /**
-     * Review fix: a push dies right after creating a new section, a trainer renames it, the next push reports a conflict
+     * A push dies right after creating a new section, a trainer renames it, the next push reports a conflict
      * instead of creating a second section.
      */
     public function test_new_section_crash_then_rename_is_a_conflict_not_a_duplicate(): void {

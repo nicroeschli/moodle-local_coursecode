@@ -38,8 +38,8 @@
                 <span class="health-detail">{{detail}}</span>
             </div>
             <div class="health-issuelinks">
-                {{#fixurl}}<a class="btn btn-secondary btn-sm" href="{{fixurl}}" data-health-fix>{{#str}}health_fix, local_coursecode{{/str}}<span class="sr-only">: {{where}}</span></a>{{/fixurl}}
-                {{#viewurl}}<a class="btn btn-link btn-sm" href="{{viewurl}}" data-health-view>{{#str}}health_open, local_coursecode{{/str}}<span class="sr-only">: {{where}}</span></a>{{/viewurl}}
+                {{#fixurl}}<a class="btn btn-secondary btn-sm" href="{{fixurl}}" data-health-fix>{{#str}}health_fix, local_coursecode{{/str}}<span class="visually-hidden">: {{where}}</span></a>{{/fixurl}}
+                {{#viewurl}}<a class="btn btn-link btn-sm" href="{{viewurl}}" data-health-view>{{#str}}health_open, local_coursecode{{/str}}<span class="visually-hidden">: {{where}}</span></a>{{/viewurl}}
             </div>
         </li>
         {{/issues}}

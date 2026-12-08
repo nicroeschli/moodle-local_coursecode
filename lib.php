@@ -23,6 +23,41 @@
  */
 
 /**
+ * "Content health" and "Change requests" in the course navigation, for users who hold the capabilities (setting
+ * coursenav; the pages themselves check access again).
+ *
+ * @param navigation_node $navigation course navigation
+ * @param stdClass $course course
+ * @param context $context course context
+ */
+function local_coursecode_extend_navigation_course($navigation, $course, $context) {
+    $nav = get_config('local_coursecode', 'coursenav');
+    if ($nav !== false && !$nav) {
+        return;
+    }
+    if (has_capability('local/coursecode:viewhealth', $context)) {
+        $navigation->add(
+            get_string('health_title', 'local_coursecode'),
+            new moodle_url('/local/coursecode/health.php', ['course' => $course->id]),
+            navigation_node::TYPE_SETTING,
+            null,
+            'local_coursecode_health',
+            new pix_icon('i/report', '')
+        );
+    }
+    if (has_capability('local/coursecode:reviewchanges', $context)) {
+        $navigation->add(
+            get_string('change_title', 'local_coursecode'),
+            new moodle_url('/local/coursecode/changes.php'),
+            navigation_node::TYPE_SETTING,
+            null,
+            'local_coursecode_changes',
+            new pix_icon('i/edit', '')
+        );
+    }
+}
+
+/**
  * Serve the screenshot of a change request: to the person who suggested it and to reviewers of the course.
  *
  * @param stdClass $course course

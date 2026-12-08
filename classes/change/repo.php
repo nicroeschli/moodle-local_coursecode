@@ -48,6 +48,24 @@ class repo {
         if (!self::https_host($remote)) {
             throw new \moodle_exception('change_git', 'local_coursecode', '', 'the remote must be an https URL');
         }
+        self::check_ref($base, 'base branch');
+    }
+
+    /**
+     * Refuse a branch name git would read as an option or reject (leading dash, "..", control characters, spaces and
+     * any of ~ ^ : ? * [ \ @{ ).
+     *
+     * @param string $name branch name
+     * @param string $what what it is, for the message
+     * @throws \moodle_exception when the name is not a safe ref
+     */
+    public static function check_ref(string $name, string $what): void {
+        $bad = $name === '' || $name[0] === '-' || $name[0] === '/' || str_ends_with($name, '/') || str_ends_with($name, '.')
+            || str_ends_with($name, '.lock') || str_contains($name, '..') || str_contains($name, '//')
+            || str_contains($name, '@{') || preg_match('/[\x00-\x20\x7f~^:?*\[\\\\]/', $name);
+        if ($bad) {
+            throw new \moodle_exception('change_git', 'local_coursecode', '', "invalid $what");
+        }
     }
 
     /**
@@ -136,6 +154,7 @@ class repo {
      * @param string $branch branch name
      */
     public function branch(string $branch): void {
+        self::check_ref($branch, 'branch name');
         if (!is_dir("{$this->work}/.git")) {
             if (is_dir($this->work)) {
                 remove_dir($this->work);
@@ -161,6 +180,7 @@ class repo {
      * @return string commit sha
      */
     public function commit_push(string $rel, string $message, string $author, string $branch): string {
+        self::check_ref($branch, 'branch name');
         $this->git(['add', '--', $rel]);
         [$name, $mail] = self::ident($author);
         $this->git(['-c', "user.name=$name", '-c', "user.email=$mail", 'commit', '--quiet', '--author', "$name <$mail>",

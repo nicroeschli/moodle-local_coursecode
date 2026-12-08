@@ -123,12 +123,14 @@ $string['changepath_desc'] = 'Ordner der Kursdateien im Repository (wie die Eins
 $string['changepreview'] = 'Änderungsvorschläge: Vorschauzeile';
 $string['changepreview_desc'] = 'Text im Pull Request, z. B. ein Link zur Inhaltsvorschau; {branch}, {branchq} (der Branch URL-kodiert) und {repo} werden ersetzt. Leer = keiner.';
 $string['changerepo'] = 'Änderungsvorschläge: Inhalts-Repository';
-$string['changerepo_desc'] = 'Git-Remote (https-URL oder Pfad), in das angenommene Änderungsvorschläge gepusht werden. Leer = Annehmen hält nur den Entscheid fest und nennt die Datei.';
+$string['changerepo_desc'] = 'Git-Remote (https-URL), in das angenommene Änderungsvorschläge gepusht werden. Leer = Annehmen hält nur den Entscheid fest und nennt die Datei.';
 $string['changetokenenv'] = 'Änderungsvorschläge: Token-Variable';
-$string['changetokenenv_desc'] = 'Name der Umgebungsvariable mit dem Token (Push ins Repository und Pull Request). Ohne sie kann das Annehmen eines Änderungsvorschlags nicht pushen.';
+$string['changetokenenv_desc'] = 'Name der Umgebungsvariable mit dem Token (Push ins Repository und Pull Request); er muss mit COURSECODE_ beginnen. Ohne sie kann das Annehmen eines Änderungsvorschlags nicht pushen.';
 $string['coursecode:reviewchanges'] = 'Änderungsvorschläge prüfen (Annehmen erstellt einen Pull Request auf den Kursdateien)';
 $string['coursecode:suggestchange'] = 'Eine Änderung an einer Aktivität vorschlagen';
 $string['coursecode:viewhealth'] = 'Inhaltszustand eines Kurses sehen';
+$string['coursenav'] = 'Links in der Kursnavigation';
+$string['coursenav_desc'] = '«Inhaltszustand» und «Änderungsvorschläge» in der Kursnavigation anzeigen, für Personen, die sie nutzen dürfen.';
 $string['coursesdir'] = 'Repo-Ordner';
 $string['coursesdir_desc'] = 'Ordner des Kurs-Repositorys (Units: course.yaml mit coursecode: true oder die Units eines Providers); Standard für --courses der CLI.';
 $string['health_altmissing'] = 'Bild ohne Alternativtext: {$a}';

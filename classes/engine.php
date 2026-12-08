@@ -356,7 +356,8 @@ class engine {
         $want = (object) ['idnumber' => $unit['idnumber'], 'shortname' => $unit['shortname'], 'fullname' => $unit['fullname'],
             'category' => $catid, 'format' => (string) ($unit['def']['format']
                 ?? 'topics'), 'summary' => (string) ($unit['def']['summary'] ?? ''),
-            'summaryformat' => FORMAT_HTML, 'startdate' => model::time($unit['def']['startdate'] ?? '2027-01-01'),
+            'summaryformat' => FORMAT_HTML, 'startdate' => isset($unit['def']['startdate'])
+                ? model::time($unit['def']['startdate']) : usergetmidnight(time()),
             'enddate' => 0, 'numsections' => 0];
         $course = $DB->get_record('course', ['idnumber' => $unit['idnumber']]);
         if (!$course) {
@@ -441,7 +442,7 @@ class engine {
             );
             $want[$key] = $modules[$name]['section'];
         }
-        // BUG-06: marks of an interrupted push. Moodle at the mark's target or at what is wanted now = the write landed
+        // Marks of an interrupted push. Moodle at the mark's target or at what is wanted now = the write landed
         // (new base); at the pre-write hash = it never landed (base kept, written again); anything else = edited since:
         // a conflict, mark kept. A copy of a referenced section is never a conflict: push replaces copies anyway.
         // A legacy mark (no hashes) counts as never landed when Moodle is at the base or has no such section.
@@ -701,7 +702,7 @@ class engine {
         global $DB;
         $state = model::state($course->id);
         if (!empty($state['writing']) && !$takemoodle) {
-            // BUG-06: an interrupted push left sections half written; a pull would take them into the repo.
+            // An interrupted push left sections half written; a pull would take them into the repo.
             $keys = implode(', ', array_keys($state['writing']));
             return ['files' => [], 'delete' => [], 'notes' => [], 'conflicts' => ["{$unit['shortname']}: sections $keys "
                 . 'were being written by an interrupted push; push again, or pull with --take-moodle to take what Moodle '
@@ -721,6 +722,7 @@ class engine {
             foreach ($s['activities'] as $a) {
                 if ($a['idnumber'] === '') {
                     $idn = self::unique("{$unit['prefix']}-" . self::slug($a['name'] ?? 'text'), $taken);
+                    $taken[$idn] = true;
                     $DB->set_field('course_modules', 'idnumber', $idn, ['id' => $a['cmid']]);
                 }
             }
@@ -836,7 +838,7 @@ class engine {
             }
             $entry += $repo['meta']['sections'][$key] ?? [];
             $acts = [];
-            // 7l: pages of a steps section go back to their step files (renumbered in Moodle's order, header from the
+            // Pages of a steps section go back to their step files (renumbered in Moodle's order, header from the
             // code-only fields).
             $stepdir = $repo['stepdirs'][$key] ?? null;
             if ($stepdir !== null) {
@@ -906,7 +908,7 @@ class engine {
                     }
                 }
                 if ($a['type'] === 'lti') {
-                    // The `lab:` field (config/settings/labs.yaml, queue item 7b) stands for the tool URL: no empty toolurl next to it.
+                    // The `lab:` field stands for the tool URL: no empty toolurl next to it.
                     if ($a['toolurl'] !== '' || !isset($repo['meta']['activities'][$a['idnumber']]['lab'])) {
                         $e['toolurl'] = $a['toolurl'];
                     }

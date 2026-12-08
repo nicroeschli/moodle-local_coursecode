@@ -35,6 +35,7 @@ $capabilities = [
     // Change requests: suggest a fix of an activity's content (trainers, also non-editing, and managers).
     'local/coursecode:suggestchange' => [
         'captype' => 'write',
+        'riskbitmask' => RISK_SPAM,
         'contextlevel' => CONTEXT_COURSE,
         'archetypes' => ['teacher' => CAP_ALLOW, 'editingteacher' => CAP_ALLOW, 'manager' => CAP_ALLOW],
     ],

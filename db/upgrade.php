@@ -131,7 +131,7 @@ function xmldb_local_coursecode_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120700, 'local', 'coursecode');
     }
     if ($oldversion < 2026120701) {
-        // BUG-05: change requests of courses deleted before the observer removed them.
+        // Change requests of courses deleted before the observer removed them.
         $DB->delete_records_select('local_coursecode_change', 'courseid NOT IN (SELECT id FROM {course})');
         upgrade_plugin_savepoint(true, 2026120701, 'local', 'coursecode');
     }

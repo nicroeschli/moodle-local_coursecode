@@ -121,6 +121,11 @@ final class change_test extends \advanced_testcase {
         set_config('changetoken', 'stored-secret', 'local_coursecode');
         putenv('COURSECODE_TEST_TOKEN');
         $this->assertSame('', request::token());
+        // Only variables of this plugin: another secret of the process is never sent.
+        putenv('OTHER_SECRET=db-pass');
+        set_config('changetokenenv', 'OTHER_SECRET', 'local_coursecode');
+        $this->assertSame('', request::token());
+        putenv('OTHER_SECRET');
     }
 
     /**
@@ -301,7 +306,7 @@ final class change_test extends \advanced_testcase {
     }
 
     /**
-     * BUG-05: deleting a course takes its change requests along; an orphan left from before is never listed.
+     * Deleting a course takes its change requests along; an orphan left from before is never listed.
      */
     public function test_deleted_course_takes_its_requests(): void {
         global $DB;

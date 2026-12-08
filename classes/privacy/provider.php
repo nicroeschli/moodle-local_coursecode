@@ -124,7 +124,7 @@ class provider implements
                     'timecreated' => transform::datetime($r->timecreated),
                     'timereviewed' => $r->timereviewed ? transform::datetime($r->timereviewed) : '-'];
                 if ((int) $r->userid === $uid) {
-                    $path = [get_string('change_title', 'local_coursecode')];
+                    $path = [get_string('change_title', 'local_coursecode'), (string) $r->id];
                     writer::with_context($context)->export_area_files($path, 'local_coursecode', request::AREA, (int) $r->id);
                 }
             }

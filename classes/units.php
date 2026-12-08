@@ -96,7 +96,7 @@ class units {
             if (!$src || isset($byidn[$c->idnumber])) {
                 continue;
             }
-            // The version is what follows the source's own "<base>-template-" (as templates::choices() reads it); the
+            // The version is what follows the source's own "<base>-template-"; the
             // idnumber is Moodle data, so the folder must be new and inside the product folder.
             $prefix = "{$src['def']['idnumber']}-template-";
             $version = str_starts_with($c->idnumber, $prefix) ? substr($c->idnumber, strlen($prefix)) : '';

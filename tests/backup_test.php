@@ -40,7 +40,13 @@ final class backup_test extends \advanced_testcase {
         $course = $gen->create_course();
         $built = $gen->create_module('page', ['course' => $course->id, 'idnumber' => 'built']);
         $plain = $gen->create_module('page', ['course' => $course->id, 'idnumber' => 'plain']);
-        $src = json_encode(['adef' => ['type' => 'quiz', 'idnumber' => 'built'], 'dir' => 'units/u1']);
+        $repo = make_request_directory();
+        make_writable_directory("$repo/units/u1");
+        set_config('coursesdir', $repo, 'local_coursecode');
+        $src = json_encode(['adef' => ['type' => 'quiz', 'idnumber' => 'built'], 'dir' => "$repo/units/u1"]);
+        $evil = $gen->create_module('page', ['course' => $course->id, 'idnumber' => 'evil']);
+        state::set('cm', (int) $evil->cmid, 'src', json_encode(['adef' => ['type' => 'resource', 'idnumber' => 'evil',
+            'files' => 'config.php'], 'dir' => $CFG->dirroot]), 0, (int) $course->id);
         state::set('cm', (int) $built->cmid, 'fp', 'fp-1', 0, (int) $course->id);
         state::set('cm', (int) $built->cmid, 'src', $src, 0, (int) $course->id);
 
@@ -73,6 +79,9 @@ final class backup_test extends \advanced_testcase {
         $this->assertSame('fp-1', state::get('cm', $cmid, 'fp'));
         $this->assertSame($src, state::get('cm', $cmid, 'src'));
         $this->assertSame($newid, (int) $DB->get_field('local_coursecode_cm', 'courseid', ['cmid' => $cmid, 'name' => 'fp']));
+        // A source that points outside the course repository is not restored.
+        $evilcopy = (int) $DB->get_field('course_modules', 'id', ['course' => $newid, 'idnumber' => 'evil'], MUST_EXIST);
+        $this->assertNull(state::get('cm', $evilcopy, 'src'));
         $other = (int) $DB->get_field('course_modules', 'id', ['course' => $newid, 'idnumber' => 'plain'], MUST_EXIST);
         $this->assertSame([], $DB->get_records('local_coursecode_cm', ['cmid' => $other]));
         // The original keeps its own rows.

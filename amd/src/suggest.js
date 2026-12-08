@@ -34,9 +34,9 @@ import Config from 'core/config';
 const CONTEXT = 32;
 const MAXQUOTE = 2000;
 const WS = /^[ \t\n\r\f\u00a0]$/;
-// Not part of the page's text: our own UI, scripts, buttons and what other plugins add on top (Trainer notes, Copy).
-const SKIP = '[data-cc-ui], script, style, template, noscript, button, [class*="cf-tnote"], .cf-copy-msg';
-const BLOCKS = {image: 'figure, img:not(figure img)', code: 'pre, .cf-value', table: 'table'};
+// Not part of the page's text: our own UI, scripts and buttons.
+const SKIP = '[data-cc-ui], script, style, template, noscript, button';
+const BLOCKS = {image: 'figure, img:not(figure img)', code: 'pre', table: 'table'};
 const STORE = 'local_coursecode_suggestmode';
 const KEYS = ['suggest_mode', 'suggest_on', 'suggest_off', 'suggest_hint', 'suggest_keys', 'suggest_general', 'change_suggest',
     'change_oldtext', 'suggest_yours', 'suggest_yourshelp', 'suggest_note', 'change_note', 'suggest_shot', 'suggest_save',
@@ -237,7 +237,13 @@ const blockText = (kind, b) => {
     if (kind === 'image') {
         const img = b.matches('img') ? b : b.querySelector('img');
         const src = img ? (img.getAttribute('src') || '').split('?')[0].split('/').pop() : '';
-        return `${decodeURIComponent(src)} ${img ? img.alt : ''}`.trim();
+        let name = src;
+        try {
+            name = decodeURIComponent(src);
+        } catch (e) {
+            // A stray percent sign: keep the raw file name.
+        }
+        return `${name} ${img ? img.alt : ''}`.trim();
     }
     return b.textContent.replace(/[ \t\n\r\f\u00a0]+/g, ' ').trim();
 };
@@ -669,8 +675,8 @@ const placeMarks = async() => {
     if (window.CSS && CSS.highlights && window.Highlight && ranges.length) {
         CSS.highlights.set('cc-suggestion', new window.Highlight(...ranges.map(x => x.r)));
     }
-    // Markers after the words (last first, so earlier positions stay valid), before the blocks.
-    ranges.slice().reverse().forEach(({r, it, n}) => {
+    // Markers after the words (last in the document first, so earlier positions stay valid), before the blocks.
+    ranges.slice().sort((a, b) => b.r.compareBoundaryPoints(Range.START_TO_START, a.r)).forEach(({r, it, n}) => {
         const end = r.cloneRange();
         end.collapse(false);
         end.insertNode(markerButton(it, n));

@@ -27,7 +27,7 @@
  * exists becomes one row with the value unchanged; the copy is read back and compared value by value, and only when
  * every value matches are the old keys removed (keys of deleted entities, the orphans, are removed with them).
  * A mismatch stops the upgrade with the old keys still in place. Rollback after a finished upgrade: restore the
- * backup taken before it (make backup / docs/backup.md).
+ * backup taken before it.
  *
  * A family: [config plugin, regex on the key name, scope, fn(array $match): [entity id, name] or null (no entity),
  * fn(string $value): userid]. Tables: local_coursecode_<scope> (columns <idcol>, courseid, name, value, userid,

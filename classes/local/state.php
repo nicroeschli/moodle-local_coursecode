@@ -194,8 +194,8 @@ class state {
     }
 
     /**
-     * Forget a user in the rows of a course (privacy delete): the row stays (it is the entity's state, such as an open
-     * exam), the user id is set to 0 in the row and in a JSON value's "by".
+     * Forget a user in the rows of a course (privacy delete): the row stays (it is the entity's state), the user id is set to 0
+     * in the row and in a JSON value's "by".
      *
      * @param int $userid user
      * @param int|null $courseid course id, null = all courses

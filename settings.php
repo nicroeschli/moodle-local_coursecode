@@ -33,6 +33,12 @@ if ($hassiteconfig) {
         '',
         PARAM_PATH
     ));
+    $settings->add(new admin_setting_configcheckbox(
+        'local_coursecode/coursenav',
+        get_string('coursenav', 'local_coursecode'),
+        get_string('coursenav_desc', 'local_coursecode'),
+        1
+    ));
     $settings->add(new admin_setting_configtext(
         'local_coursecode/healthstalemonths',
         get_string('healthstalemonths', 'local_coursecode'),

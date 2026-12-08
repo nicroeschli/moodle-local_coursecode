@@ -93,7 +93,7 @@ if ($opts['pull']) {
 }
 
 if ($opts['record']) {
-    // Written files (stdin JSON from tools/scripts/content-write.mjs): wait until the bind mount shows them (lag on macOS).
+    // Written files (stdin JSON): wait until the bind mount shows them (lag on macOS).
     $in = json_decode((string) stream_get_contents(STDIN), true) ?: ['written' => [], 'deleted' => []];
     for ($try = 0; $try < 50; $try++) {
         $late = array_filter(array_keys($in['written']), fn($p) => @sha1_file("{$opts['courses']}/$p") !== $in['written'][$p]);

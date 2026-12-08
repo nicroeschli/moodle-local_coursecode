@@ -313,15 +313,15 @@
     flex: none;
 }
 
-/* D6 suggestion mode (amd/src/suggest.js): toggle pressed, banner, floating button, popover, markers, block targets. */
+/* Suggestion mode (amd/src/suggest.js): toggle pressed, banner, floating button, popover, markers, block targets. */
 .cc-suggest[aria-pressed="true"] {
-    background: var(--aa-ink, #1d2125);
+    background: var(--bs-body-color, #1d2125);
     color: #fff;
 }
 .cc-banner {
     margin: 0 0 1.5rem;
     padding: .75rem 1rem;
-    border-left: 4px solid var(--aa-ink, #1d2125);
+    border-left: 4px solid var(--bs-body-color, #1d2125);
     background: var(--bs-light, #f5f5f4);
     font-size: .9375rem;
     line-height: 1.5;
@@ -504,7 +504,7 @@
     padding: .25rem .75rem;
     overflow: visible;
     clip: auto;
-    border: 1.5px solid var(--aa-ink, #1d2125);
+    border: 1.5px solid var(--bs-body-color, #1d2125);
     border-radius: 999px;
     background: #fff;
     font-size: .875rem;

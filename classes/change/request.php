@@ -212,7 +212,7 @@ class request {
         $sql = "SELECT ch.* FROM {" . self::TABLE . "} ch JOIN {course} c ON c.id = ch.courseid $where
                 ORDER BY ch.timecreated DESC, ch.id DESC";
         $out = [];
-        foreach ($DB->get_records_sql($sql, ['status' => $status]) as $r) {
+        foreach ($DB->get_records_sql($sql, $status !== '' ? ['status' => $status] : []) as $r) {
             $ctx = \context_course::instance((int) $r->courseid, IGNORE_MISSING);
             $r->canreview = $ctx && has_capability(self::REVIEW, $ctx, $userid);
             if ($r->canreview || (int) $r->userid === $userid) {
@@ -318,13 +318,14 @@ class request {
 
     /**
      * The token of the content repository and API: only the environment variable named in changetokenenv (never
-     * stored in the database, so it is in no backup and no admin can read it). Never shown anywhere.
+     * stored in the database, so it is in no backup and no admin can read it). Never shown anywhere. The name must
+     * start with COURSECODE_, so the setting cannot send another secret of the process (database, mail) to the API.
      *
      * @return string token ('' = none)
      */
     public static function token(): string {
         $env = (string) (get_config('local_coursecode', 'changetokenenv') ?: 'COURSECODE_GIT_TOKEN');
-        return (string) getenv($env);
+        return str_starts_with($env, 'COURSECODE_') ? (string) getenv($env) : '';
     }
 
     /**

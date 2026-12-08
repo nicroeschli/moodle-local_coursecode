@@ -54,7 +54,7 @@ final class units_test extends \advanced_testcase {
 
         $new = array_filter(units::all($dir, '', true), fn($u) => isset($u['src']));
 
-        // 2.2-template-1.0 is a new folder of that name (read as templates::choices() reads it), never the existing 1.0.
+        // 2.2-template-1.0 is a new folder of that name, never the existing 1.0.
         $this->assertSame(
             ['demo-x-template-2.0', 'demo-x-template-2.2-template-1.0'],
             array_values(array_column($new, 'idnumber'))

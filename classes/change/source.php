@@ -133,7 +133,9 @@ class source {
      * @return int[] offsets
      */
     private static function text_offsets(string $html, string $needle): array {
-        preg_match_all('/<!--.*?-->|<[^>]*>/s', $html, $m, PREG_OFFSET_CAPTURE);
+        // Attributes may hold ">" in quotes (as in anchor.php).
+        $attrs = '(?:[^>"\']|"[^"]*"|\'[^\']*\')*';
+        preg_match_all('~<!--.*?(?:-->|$)|<[a-zA-Z/!?]' . $attrs . '>?~s', $html, $m, PREG_OFFSET_CAPTURE);
         $tags = array_map(fn($t) => [$t[1], $t[1] + strlen($t[0])], $m[0]);
         $out = [];
         for ($i = strpos($html, $needle); $i !== false; $i = strpos($html, $needle, $i + 1)) {

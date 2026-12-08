@@ -131,4 +131,24 @@ final class builder_test extends \advanced_testcase {
             . '<img src="@@PLUGINFILE@@/missing.png">', $this->dir));
         $this->assertSame(['media/a.png' => "{$this->dir}/media/a.png"], builder::files("{$this->dir}/media", $this->dir));
     }
+
+    /**
+     * A YAML path that leaves the unit folder (absolute, `..`, a symlink out) is refused, and an unknown type too.
+     */
+    public function test_paths_stay_in_the_unit_folder(): void {
+        global $CFG;
+        $outside = make_request_directory();
+        file_put_contents("$outside/secret.txt", 'x');
+        symlink($outside, "{$this->dir}/out");
+        foreach (['../' . basename($this->dir) . '/../secret.txt', $CFG->dirroot . '/config.php', 'out/secret.txt', 'out'] as $bad) {
+            try {
+                $this->build(['type' => 'resource', 'idnumber' => 'r-' . md5($bad), 'name' => 'R', 'files' => $bad]);
+                $this->fail("built from $bad");
+            } catch (\moodle_exception $e) {
+                $this->assertStringContainsString('leaves the unit folder', $e->debuginfo, $bad);
+            }
+        }
+        $this->expectException(\moodle_exception::class);
+        $this->build(['type' => 'forum', 'idnumber' => 'f', 'name' => 'F']);
+    }
 }

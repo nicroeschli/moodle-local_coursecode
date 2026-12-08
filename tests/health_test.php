@@ -263,8 +263,8 @@ final class health_test extends \advanced_testcase {
     public function test_refresh_is_queued_once(): void {
         $this->resetAfterTest();
         $this->assertFalse(links::refresh_pending());
-        links::queue_refresh(2);
-        links::queue_refresh(2);
+        links::queue_refresh();
+        links::queue_refresh();
         $this->assertTrue(links::refresh_pending());
         $this->assertCount(1, \core\task\manager::get_adhoc_tasks(\local_coursecode\task\check_links::class));
         $this->assertSame(0, links::last_checked());

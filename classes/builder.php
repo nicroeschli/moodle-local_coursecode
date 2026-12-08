@@ -39,6 +39,56 @@ class builder {
     const BUILT = ['quiz', 'feedback', 'h5pactivity'];
 
     /**
+     * <unit>/<rel> for a path the YAML names, refused when it leaves the unit folder: absolute, a `..` segment, or
+     * (existing paths) a symlink that resolves outside it.
+     *
+     * @param string $dir unit folder
+     * @param string $rel path relative to it (may be a glob)
+     * @return string path
+     */
+    public static function path(string $dir, string $rel): string {
+        $bad = $rel === '' || $rel[0] === '/' || $rel[0] === '\\' || strpbrk($rel, "\0\n") !== false
+            || in_array('..', preg_split('~[/\\\\]~', $rel), true);
+        if (!$bad) {
+            foreach (glob("$dir/$rel") ?: [] as $p) {
+                $bad = $bad || !self::within($p, $dir);
+            }
+        }
+        if ($bad) {
+            throw new \moodle_exception('error', 'error', '', null, "local_coursecode: path '$rel' leaves the unit folder");
+        }
+        return "$dir/$rel";
+    }
+
+    /**
+     * Does an existing path resolve inside a folder (symlinks followed)?
+     *
+     * @param string $path path
+     * @param string $folder folder
+     * @return bool
+     */
+    public static function within(string $path, string $folder): bool {
+        $p = realpath($path);
+        $f = realpath($folder);
+        $f = $f === false ? false : rtrim($f, DIRECTORY_SEPARATOR);
+        return $p !== false && $f !== false && ($p === $f || str_starts_with($p, $f . DIRECTORY_SEPARATOR));
+    }
+
+    /**
+     * May a stored build source (cm/src) be built on this site: a known type, and a unit folder inside the course
+     * repository (coursesdir)? Checked before a source from a backup is restored or built.
+     *
+     * @param mixed $src decoded source ['adef' => [...], 'dir' => folder]
+     * @return bool
+     */
+    public static function source_ok($src): bool {
+        $courses = (string) get_config('local_coursecode', 'coursesdir');
+        return is_array($src) && is_array($src['adef'] ?? null) && is_string($src['dir'] ?? null)
+            && in_array($src['adef']['type'] ?? '', self::TYPES, true) && $courses !== ''
+            && is_dir($src['dir']) && self::within($src['dir'], $courses);
+    }
+
+    /**
      * All files of a file, a directory or a glob, keyed by path relative to $base.
      *
      * @param string $pattern file, directory or glob
@@ -51,9 +101,11 @@ class builder {
             if (is_dir($p)) {
                 $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($p, \FilesystemIterator::SKIP_DOTS));
                 foreach ($it as $f) {
-                    $out[substr($f->getPathname(), strlen($base) + 1)] = $f->getPathname();
+                    if (self::within($f->getPathname(), $base)) {
+                        $out[substr($f->getPathname(), strlen($base) + 1)] = $f->getPathname();
+                    }
                 }
-            } else {
+            } else if (self::within($p, $base)) {
                 $out[substr($p, strlen($base) + 1)] = $p;
             }
         }
@@ -69,7 +121,7 @@ class builder {
      * @return array name => path
      */
     public static function media(string $text, string $dir): array {
-        preg_match_all('~@@PLUGINFILE@@/([\w.-]+)~', $text, $m);
+        preg_match_all('~@@PLUGINFILE@@/(\w[\w.-]*)~', $text, $m);
         $out = [];
         foreach (array_unique($m[1]) as $name) {
             $out[$name] = "$dir/media/$name";
@@ -101,13 +153,13 @@ class builder {
         $parts = [json_encode($adef)];
         array_walk_recursive($adef, function ($v) use (&$parts, $dir) {
             if (is_string($v) && $v !== '' && strpbrk($v, "\n") === false && glob("$dir/$v")) {
-                foreach (self::files("$dir/$v", $dir) as $rel => $p) {
+                foreach (self::files(self::path($dir, $v), $dir) as $rel => $p) {
                     $parts[] = $rel . sha1_file($p);
                     foreach (self::media(file_get_contents($p), $dir) as $m) {
                         $parts[] = sha1_file($m);
                     }
                     // H5P content.json takes its `images/<name>` from <unit>/media (see h5p()).
-                    preg_match_all('~"images/([\w.-]+)"~', str_ends_with($p, '.json') ? file_get_contents($p) : '', $im);
+                    preg_match_all('~"images/(\w[\w.-]*)"~', str_ends_with($p, '.json') ? file_get_contents($p) : '', $im);
                     foreach (array_unique($im[1]) as $img) {
                         $parts[] = is_file("$dir/media/$img") ? sha1_file("$dir/media/$img") : "missing:$img";
                     }
@@ -128,7 +180,7 @@ class builder {
      */
     public static function h5p(string $src, string $dir, string $out): string {
         $files = self::files($src, $src);
-        preg_match_all('~"images/([\w.-]+)"~', file_get_contents("$src/content/content.json"), $m);
+        preg_match_all('~"images/(\w[\w.-]*)"~', file_get_contents("$src/content/content.json"), $m);
         foreach (array_unique($m[1]) as $img) {
             $files["content/images/$img"] = "$dir/media/$img";
         }
@@ -182,7 +234,10 @@ class builder {
         require_once($CFG->dirroot . '/mod/quiz/locallib.php');
         require_once($CFG->libdir . '/resourcelib.php');
         require_once($CFG->libdir . '/completionlib.php');
-        $type = $adef['type'];
+        $type = (string) ($adef['type'] ?? '');
+        if (!in_array($type, self::TYPES, true)) {
+            throw new \moodle_exception('error', 'error', '', null, "local_coursecode: cannot build type '$type'");
+        }
         $fp = self::fingerprint($adef, $dir);
         $cm = $DB->get_record('course_modules', ['course' => $course->id, 'idnumber' => $adef['idnumber']]);
         if ($cm && local\state::get('cm', (int) $cm->id, 'fp') === $fp) {
@@ -208,13 +263,13 @@ class builder {
         $mod = add_moduleinfo($info, $course);
         $ctx = \context_module::instance($mod->coursemodule);
         $instance = $DB->get_record($type, ['id' => $mod->instance]);
-        $md = fn(string $rel) => trim(file_get_contents("$dir/$rel"));
+        $md = fn(string $rel) => trim(file_get_contents(self::path($dir, $rel)));
         $list = function ($v) use ($dir) {
             if (!is_string($v)) {
                 return $v;
             }
             helper::yaml();
-            return Yaml::parseFile("$dir/$v");
+            return Yaml::parseFile(self::path($dir, $v));
         };
 
         if ($type === 'book') {
@@ -228,7 +283,7 @@ class builder {
         } else if ($type === 'lesson') {
             self::lesson_pages($instance, $mod->coursemodule, $list($adef['pages']), $dir, $md);
         } else if ($type === 'quiz') {
-            self::quiz_questions($course, $instance, $mod->coursemodule, "$dir/{$adef['questions']}", $adef['idnumber']);
+            self::quiz_questions($course, $instance, $mod->coursemodule, self::path($dir, $adef['questions']), $adef['idnumber']);
         } else if ($type === 'feedback') {
             self::feedback_items($instance, $list($adef['items']));
         } else if ($type === 'glossary') {
@@ -285,7 +340,7 @@ class builder {
                 $set(['enabletracking' => 1, 'grademethod' => 1 /* Highest attempt. */, 'reviewmode' => 1, 'grade' => 100]);
                 $name = basename($adef['package']) . '.h5p';
                 $info->packagefile = self::draft([$name =>
-                    self::h5p("$dir/{$adef['package']}", $dir, make_request_directory() . "/$name")]);
+                    self::h5p(self::path($dir, $adef['package']), $dir, make_request_directory() . "/$name")]);
                 break;
             case 'quiz':
                 // Review: everything at once (default), or `review: marks` = only the attempt, the marks and the overall
@@ -320,8 +375,8 @@ class builder {
                 $info->completionsubmit = (int) (($adef['completion'] ?? '') === 'submit');
                 break;
             case 'resource':
-                $files = self::files("$dir/{$adef['files']}", is_dir("$dir/{$adef['files']}")
-                    ? "$dir/{$adef['files']}" : dirname("$dir/{$adef['files']}"));
+                $from = self::path($dir, $adef['files']);
+                $files = self::files($from, is_dir($from) ? $from : dirname($from));
                 $info->files = self::draft($files);
                 if (!empty($adef['main'])) {
                     $main = dirname("/{$adef['main']}");

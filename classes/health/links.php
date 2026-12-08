@@ -161,18 +161,19 @@ class links {
         $sleep ??= 'sleep';
         $counts = ['ok' => 0, 'broken' => 0, 'unreachable' => 0, 'redirect' => 0];
         $lasthost = '';
+        $skip = self::skip_patterns();
         foreach ($urls as $url) {
             if (self::host($url) === $lasthost) {
                 $sleep(1);
             }
             $lasthost = self::host($url);
-            $r = self::resolve($url, $fetch);
+            $r = self::resolve($url, $fetch, $skip);
             foreach (self::RETRIES as $wait) {
                 if (!empty($r['noretry']) || ($r['code'] > 0 && $r['code'] < 500)) {
                     break;  // A blocked or oversized URL stays so: no retries tying up the cron worker.
                 }
                 $sleep($wait);
-                $r = self::resolve($url, $fetch);
+                $r = self::resolve($url, $fetch, $skip);
             }
             $rec = (object) ['url' => $url, 'urlhash' => sha1($url), 'code' => $r['code'],
                 'finalurl' => $r['final'] !== $url ? $r['final'] : '', 'error' => \core_text::substr($r['error'], 0, 255),
@@ -197,9 +198,10 @@ class links {
      *
      * @param string $url url
      * @param callable $fetch request function
+     * @param string[] $skip skip patterns: a redirect into a skipped host ends the chain there, unrequested
      * @return array code, final (last URL requested), error
      */
-    public static function resolve(string $url, callable $fetch): array {
+    public static function resolve(string $url, callable $fetch, array $skip = []): array {
         $current = $url;
         for ($hop = 0; $hop <= self::MAXHOPS; $hop++) {
             $r = $fetch($current, 'HEAD');
@@ -208,7 +210,14 @@ class links {
             }
             $code = (int) $r['code'];
             if ($code >= 300 && $code < 400 && !empty($r['location'])) {
-                $current = self::absolute($current, (string) $r['location']);  // Followed even when its body was cut.
+                $next = self::absolute($current, (string) $r['location']);  // Followed even when its body was cut.
+                if ($next === '') {
+                    return ['code' => 0, 'final' => $current, 'error' => 'invalid redirect'];
+                }
+                $current = $next;
+                if (self::skipped($current, $skip)) {
+                    return ['code' => $code, 'final' => $current, 'error' => ''];
+                }
                 continue;
             }
             if (!empty($r['noretry'])) {
@@ -224,13 +233,16 @@ class links {
      *
      * @param string $base url that redirected
      * @param string $location Location header value
-     * @return string absolute url
+     * @return string absolute url, empty when it cannot be resolved
      */
     public static function absolute(string $base, string $location): string {
         if (preg_match('~^https?://~i', $location)) {
             return $location;
         }
         $p = parse_url($base);
+        if (empty($p['scheme']) || empty($p['host'])) {
+            return '';
+        }
         $origin = $p['scheme'] . '://' . $p['host'] . (isset($p['port']) ? ':' . $p['port'] : '');
         if (str_starts_with($location, '//')) {
             return $p['scheme'] . ':' . $location;
@@ -284,7 +296,11 @@ class links {
         $blocked = !$curl->get_errno() && (string) $curl->error !== '' && empty($info['http_code']);
         $error = $toobig ? 'response larger than ' . self::MAXBYTES . ' bytes'
             : ($curl->get_errno() || $blocked ? (string) $curl->error : '');
-        return ['code' => (int) ($info['http_code'] ?? 0), 'location' => $location, 'error' => $error,
+        $code = (int) ($info['http_code'] ?? 0);
+        if ($method !== 'HEAD' && $code === 416) {
+            $code = 200;  // Range not satisfiable (e.g. an empty body): the resource answered.
+        }
+        return ['code' => $code, 'location' => $location, 'error' => $error,
             'noretry' => $toobig || $blocked];
     }
 
@@ -303,12 +319,9 @@ class links {
 
     /**
      * Queue a refresh of every link (one task at a time; a queued one is reused).
-     *
-     * @param int $userid who asked
      */
-    public static function queue_refresh(int $userid): void {
+    public static function queue_refresh(): void {
         $task = new \local_coursecode\task\check_links();
-        $task->set_userid($userid);
         \core\task\manager::queue_adhoc_task($task, true);
         set_config(self::QUEUED, time(), 'local_coursecode');
     }

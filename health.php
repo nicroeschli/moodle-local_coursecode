@@ -55,7 +55,7 @@ if (!$courses && !$seesite || ($courseid && !isset($courses[$courseid]))) {
 
 if (data_submitted() && optional_param('action', '', PARAM_ALPHA) === 'refresh') {
     require_sesskey();
-    links::queue_refresh((int) $USER->id);
+    links::queue_refresh();
     redirect($url, get_string('health_refreshqueued', 'local_coursecode'), null, \core\output\notification::NOTIFY_SUCCESS);
 }
 

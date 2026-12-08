@@ -123,12 +123,14 @@ $string['changepath_desc'] = 'Folder of the course files inside the repository (
 $string['changepreview'] = 'Change requests: preview line';
 $string['changepreview_desc'] = 'Text added to the pull request, e.g. a link to the content preview; {branch}, {branchq} (the branch URL-encoded) and {repo} are replaced. Empty = none.';
 $string['changerepo'] = 'Change requests: content repository';
-$string['changerepo_desc'] = 'Git remote (https URL or path) that accepted change requests are pushed to. Empty = accepting only records the decision and names the file.';
+$string['changerepo_desc'] = 'Git remote (https URL) that accepted change requests are pushed to. Empty = accepting only records the decision and names the file.';
 $string['changetokenenv'] = 'Change requests: token variable';
-$string['changetokenenv_desc'] = 'Name of the environment variable with the token (repository push and pull request). Without it, accepting a change request cannot push.';
+$string['changetokenenv_desc'] = 'Name of the environment variable with the token (repository push and pull request); it must start with COURSECODE_. Without it, accepting a change request cannot push.';
 $string['coursecode:reviewchanges'] = 'Review change requests (accept creates a pull request on the course files)';
 $string['coursecode:suggestchange'] = 'Suggest a change on an activity';
 $string['coursecode:viewhealth'] = 'See the content health of a course';
+$string['coursenav'] = 'Course navigation links';
+$string['coursenav_desc'] = 'Show "Content health" and "Change requests" in the course navigation, for users who may use them.';
 $string['coursesdir'] = 'Repo folder';
 $string['coursesdir_desc'] = 'Folder of the course repository (units: course.yaml with coursecode: true, or the units of a provider); default of --courses of the CLI.';
 $string['health_altmissing'] = 'Image without alt text: {$a}';

@@ -15,8 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Restore of local_coursecode: the build state of an activity, onto the restored course module in another course
- * (a duplicate in the same course gets none).
+ * Restore of local_coursecode: the build state of an activity, onto the restored course module in another course of
+ * the same site (a duplicate in the same course, or a backup from another site, gets none; a source outside the course
+ * repository is dropped).
  *
  * @package    local_coursecode
  * @copyright  2026 Nicolas Roeschli
@@ -42,8 +43,14 @@ class restore_local_coursecode_plugin extends restore_local_plugin {
         if (!in_array($data->name, ['fp', 'src'], true)) {
             return;
         }
-        // A duplicate in the same course is not the built activity: only copies into another course keep the state.
-        if ((int) $this->task->get_courseid() === (int) $this->task->get_info()->original_course_id) {
+        // Only a copy on this site into another course keeps the state (a duplicate in the same course is not the
+        // built activity), and a build source only when it points into this site's course repository: the source names
+        // server folders and files, so one from a backup file is never trusted.
+        $samecourse = (int) $this->task->get_courseid() === (int) $this->task->get_info()->original_course_id;
+        if (!$this->task->is_samesite() || $samecourse) {
+            return;
+        }
+        if ($data->name === 'src' && !\local_coursecode\builder::source_ok(json_decode((string) $data->value, true))) {
             return;
         }
         $cmid = (int) $this->task->get_moduleid();
